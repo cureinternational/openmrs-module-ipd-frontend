@@ -31,8 +31,17 @@ export const fetchCareInstructionsObs = async (visitUuid, conceptNames) => {
   }
 };
 
-export const fetchTasksByObservationUuids = async (observationUuids) => {
-  if (!observationUuids || observationUuids.length === 0) return [];
+const TASK_FOCUS_CHUNK_SIZE = 140;
+
+const chunkArray = (items, chunkSize) => {
+  const chunks = [];
+  for (let i = 0; i < items.length; i += chunkSize) {
+    chunks.push(items.slice(i, i + chunkSize));
+  }
+  return chunks;
+};
+
+const fetchTasksForObservationUuidsChunk = async (observationUuids) => {
   try {
     const url = `${FHIR_TASK_URL}?focus=${observationUuids
       .map((uuid) => `Observation/${uuid}`)
@@ -49,6 +58,15 @@ export const fetchTasksByObservationUuids = async (observationUuids) => {
     console.error("Failed to fetch tasks by observation UUIDs", error);
     return [];
   }
+};
+
+export const fetchTasksByObservationUuids = async (observationUuids) => {
+  if (!observationUuids || observationUuids.length === 0) return [];
+  const chunks = chunkArray(observationUuids, TASK_FOCUS_CHUNK_SIZE);
+  const chunkedResults = await Promise.all(
+    chunks.map((chunk) => fetchTasksForObservationUuidsChunk(chunk))
+  );
+  return chunkedResults.flat();
 };
 
 export const getAcknowledgedObservationUuids = (allTasks) => {

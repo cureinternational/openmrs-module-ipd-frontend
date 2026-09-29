@@ -1,4 +1,122 @@
-import { filterPreviousShiftInstructions } from './CareInstructionsUtils';
+import axios from 'axios';
+import { filterPreviousShiftInstructions, fetchTasksByObservationUuids } from './CareInstructionsUtils';
+
+jest.mock('axios');
+
+describe('CareInstructionsUtils - fetchTasksByObservationUuids', () => {
+    afterEach(() => {
+        jest.resetAllMocks();
+    });
+
+    test('should not chunk when observation UUIDs count is under the chunk size (e.g. 145 is above threshold, so use a low count like 10)', async () => {
+        const observationUuids = Array.from({ length: 10 }, (_, i) => `obs-${i}`);
+        axios.get.mockResolvedValueOnce({ data: { entry: [] } });
+
+        const result = await fetchTasksByObservationUuids(observationUuids);
+
+        expect(axios.get).toHaveBeenCalledTimes(1);
+        expect(result).toEqual([]);
+    });
+
+    test('should split into multiple chunked requests when observation UUIDs exceed the chunk size', async () => {
+        const observationUuids = Array.from({ length: 300 }, (_, i) => `obs-${i}`);
+        axios.get.mockResolvedValue({ data: { entry: [] } });
+
+        await fetchTasksByObservationUuids(observationUuids);
+
+        // 300 uuids / 140 per chunk => 3 requests (140 + 140 + 20)
+        expect(axios.get).toHaveBeenCalledTimes(3);
+
+        const firstUrl = axios.get.mock.calls[0][0];
+        const focusParam = firstUrl.split('focus=')[1].split('&_count')[0];
+        const focusCount = focusParam.split(',').length;
+        expect(focusCount).toBe(140);
+    });
+
+    test('should not exceed a safe URI length per chunked request', async () => {
+        const observationUuids = Array.from(
+            { length: 500 },
+            () => 'a1b2c3d4-e5f6-7890-abcd-ef1234567890'
+        );
+        axios.get.mockResolvedValue({ data: { entry: [] } });
+
+        await fetchTasksByObservationUuids(observationUuids);
+
+        axios.get.mock.calls.forEach(([url]) => {
+            expect(url.length).toBeLessThan(8000);
+        });
+    });
+
+    test('should merge task results returned across multiple chunks', async () => {
+        const observationUuids = Array.from({ length: 200 }, (_, i) => `obs-${i}`);
+        axios.get
+            .mockResolvedValueOnce({
+                data: {
+                    entry: [
+                        {
+                            resource: {
+                                id: 'task-1',
+                                status: 'completed',
+                                focus: { reference: 'Observation/obs-1' },
+                            },
+                        },
+                    ],
+                },
+            })
+            .mockResolvedValueOnce({
+                data: {
+                    entry: [
+                        {
+                            resource: {
+                                id: 'task-2',
+                                status: 'completed',
+                                focus: { reference: 'Observation/obs-150' },
+                            },
+                        },
+                    ],
+                },
+            });
+
+        const result = await fetchTasksByObservationUuids(observationUuids);
+
+        expect(axios.get).toHaveBeenCalledTimes(2);
+        expect(result).toEqual([
+            { uuid: 'task-1', observationUuid: 'obs-1', status: 'completed' },
+            { uuid: 'task-2', observationUuid: 'obs-150', status: 'completed' },
+        ]);
+    });
+
+    test('should return empty array when one chunk request fails, without failing the whole call', async () => {
+        const observationUuids = Array.from({ length: 200 }, (_, i) => `obs-${i}`);
+        axios.get
+            .mockRejectedValueOnce(new Error('414 Request-URI Too Long'))
+            .mockResolvedValueOnce({
+                data: {
+                    entry: [
+                        {
+                            resource: {
+                                id: 'task-2',
+                                status: 'completed',
+                                focus: { reference: 'Observation/obs-150' },
+                            },
+                        },
+                    ],
+                },
+            });
+
+        const result = await fetchTasksByObservationUuids(observationUuids);
+
+        expect(result).toEqual([
+            { uuid: 'task-2', observationUuid: 'obs-150', status: 'completed' },
+        ]);
+    });
+
+    test('should return empty array when input is empty', async () => {
+        const result = await fetchTasksByObservationUuids([]);
+        expect(result).toEqual([]);
+        expect(axios.get).not.toHaveBeenCalled();
+    });
+});
 
 describe('CareInstructionsUtils - filterPreviousShiftInstructions', () => {
     describe('filterPreviousShiftInstructions', () => {
