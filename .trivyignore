@@ -69,3 +69,21 @@ CVE-2026-73088
 CVE-2026-73089
 CVE-2026-84375
 CVE-2026-84370
+CVE-2026-101898 # axios: https://avd.aquasec.com/nvd/cve-2026-101898
+CVE-2026-101901 # axios: https://avd.aquasec.com/nvd/cve-2026-101901
+CVE-2026-101903 # axios: https://avd.aquasec.com/nvd/cve-2026-101903
+CVE-2026-101905 # axios: https://avd.aquasec.com/nvd/cve-2026-101905
+CVE-2026-101906 # axios: https://avd.aquasec.com/nvd/cve-2026-101906
+CVE-2026-101907 # axios: https://avd.aquasec.com/nvd/cve-2026-101907
+CVE-2026-101909 # axios: https://avd.aquasec.com/nvd/cve-2026-101909
+CVE-2026-111181 # body-parser: transitive dev dep via webpack-dev-server#express, build-time only, no runtime exposure https://avd.aquasec.com/nvd/cve-2026-111181
+CVE-2026-102276 # brace-expansion: transitive dev dep via eslint-plugin-react#minimatch, build-time only, no runtime exposure https://avd.aquasec.com/nvd/cve-2026-102276
+CVE-2026-102278 # brace-expansion: transitive dev dep via eslint-plugin-react#minimatch, build-time only, no runtime exposure https://avd.aquasec.com/nvd/cve-2026-102278
+CVE-2026-87776 # compression: transitive dev dep via webpack-dev-server/storybook#core-server, build-time only, no runtime exposure https://avd.aquasec.com/nvd/cve-2026-87776
+CVE-2026-137199 # cross-spawn: transitive dev dep via eslint/webpack-cli/lint-staged/storybook, build-time only, no runtime exposure, Windows batch-file only https://avd.aquasec.com/nvd/cve-2026-137199
+CVE-2026-118664 # decode-uri-component: transitive dev dep via resolve-url-loader#source-map-resolve, build-time only, no runtime exposure https://avd.aquasec.com/nvd/cve-2026-118664
+CVE-2026-106445 # handlebars: transitive dev dep via storybook#core-common, build-time only, no runtime exposure https://avd.aquasec.com/nvd/cve-2026-106445
+CVE-2026-106446 # handlebars: transitive dev dep via storybook#core-common, build-time only, no runtime exposure https://avd.aquasec.com/nvd/cve-2026-106446
+CVE-2026-90711 # proxy-addr: transitive dev dep via webpack-dev-server#express, build-time only, no runtime exposure https://avd.aquasec.com/nvd/cve-2026-90711
+CVE-2026-76844 # webpack-dev-middleware: transitive dev dep via storybook/webpack-dev-server, dev-server path traversal, build-time only https://avd.aquasec.com/nvd/cve-2026-76844
+CVE-2026-140009 # ws: https://avd.aquasec.com/nvd/cve-2026-140009
